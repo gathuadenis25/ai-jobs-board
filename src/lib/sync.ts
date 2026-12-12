@@ -51,7 +51,7 @@ export async function syncCompany(company: Company) {
       if (existing) {
         await db
           .update(jobs)
-          .set({ ...values, status: existing.status === "hidden" ? "hidden" : "active" })
+          .set({ ...values, source: "sync", status: existing.status === "hidden" ? "hidden" : "active" })
           .where(eq(jobs.id, existing.id));
         updated++;
       } else {

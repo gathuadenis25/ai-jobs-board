@@ -27,7 +27,7 @@ Stack: Next.js 16 (App Router), Tailwind CSS v4, Postgres with Drizzle ORM, Clau
 npm install
 cp .env.example .env        # then fill in the values
 npm run db:migrate          # create tables
-npm run db:seed             # add 12 platforms and 3 guides
+npm run db:seed             # add 12 platforms, 3 guides and the real starting roles
 npm run db:seed -- --demo   # optional: add sample jobs so pages aren't empty
 npm run dev
 ```
@@ -51,15 +51,12 @@ Open http://localhost:3000, and http://localhost:3000/admin with the `ADMIN_PASS
 
 ## Deploy (Vercel + Neon)
 
-1. Create a Postgres database on [Neon](https://neon.tech) and copy the connection string.
-2. Import this repo on [Vercel](https://vercel.com/new) and add the environment variables above.
-3. From your computer, run once against the production database:
-   ```bash
-   DATABASE_URL="postgres://…" npm run db:migrate
-   DATABASE_URL="postgres://…" npm run db:seed
-   ```
-4. Add your domain in Vercel → Settings → Domains, then put Cloudflare in front if you want.
-5. Submit `https://yourdomain/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+1. Import this repo at [vercel.com/new](https://vercel.com/new). Add `NEXT_PUBLIC_SITE_URL`, `ADMIN_PASSWORD`, `AUTH_SECRET` and `CRON_SECRET` (plus the optional keys) under Environment Variables.
+2. In the Vercel project, open **Storage → Neon** and create a database connected to the project. This sets `DATABASE_URL`.
+3. Deploy (or Redeploy). The `vercel-build` script creates the tables, loads the platforms, guides and real starting roles (`scripts/real-jobs.ts`), then builds the site. It's safe to run on every deploy because nothing is added twice.
+4. Open `/admin`, go to **Job sync** and press **Sync all now** to pull live roles from the platforms that have a feed (Alignerr and Outlier to start with).
+5. Add your domain in Vercel → Settings → Domains, update `NEXT_PUBLIC_SITE_URL`, and redeploy.
+6. Submit `https://yourdomain/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
 ### Scheduled jobs
 

@@ -7,7 +7,8 @@
 import "dotenv/config";
 import { db } from "../src/db";
 import { companies, jobs, posts } from "../src/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import { REAL_JOBS } from "./real-jobs";
 import { slugify } from "../src/lib/utils";
 
 const CHECKED = "2026-12-12";
@@ -61,6 +62,9 @@ const COMPANIES: Partial<typeof companies.$inferInsert>[] = [
     referralBonusNote: "Amount shown in your Outlier dashboard. Paid after the referral hits task or pay milestones.",
     referralTermsUrl: "https://outlier.ai/blog/why-referring-talented-contributors-to-outlier-benefits-everyone",
     referralTermsNotes: "Must be an active contributor to get a link.",
+    sourceType: "greenhouse",
+    sourceToken: "outlier",
+    syncEnabled: true,
     sortOrder: 40,
   },
   {
@@ -73,6 +77,9 @@ const COMPANIES: Partial<typeof companies.$inferInsert>[] = [
     referralBonusNote: "Country-specific amount, paid at two milestones: onboarding complete, then 10 hours of labeling.",
     referralTermsUrl: "https://intercom.help/alignerr/en/articles/12545755-alignerr-referral-program",
     referralTermsNotes: "Must finish own onboarding first. Fake marketing = account termination.",
+    sourceType: "greenhouse",
+    sourceToken: "alignerr",
+    syncEnabled: true,
     sortOrder: 50,
   },
   {
@@ -258,6 +265,37 @@ async function main() {
     if (await db.query.posts.findFirst({ where: eq(posts.slug, slug) })) continue;
     await db.insert(posts).values({ ...g, slug, published: true, publishedAt: new Date() });
     console.log("guide", g.title);
+  }
+  {
+    const all = await db.query.companies.findMany();
+    let added = 0;
+    for (const [i, j] of REAL_JOBS.entries()) {
+      const c = all.find((x) => x.name === j.company);
+      if (!c) continue;
+      const exists = await db.query.jobs.findFirst({ where: and(eq(jobs.companyId, c.id), eq(jobs.externalId, j.externalId)) });
+      if (exists) continue;
+      await db.insert(jobs).values({
+        slug: `${slugify(`${j.title} ${j.company}`)}-${slugify(j.externalId).slice(-6)}`,
+        companyId: c.id,
+        externalId: j.externalId,
+        title: j.title,
+        category: j.category,
+        summary: j.summary,
+        description: j.summary,
+        applyUrl: j.url,
+        payMin: j.payMin != null ? String(j.payMin) : null,
+        payMax: j.payMax != null ? String(j.payMax) : null,
+        payUnit: j.payUnit ?? "hour",
+        countries: j.countries ?? [],
+        postedAt: new Date(Date.now() - i * 1000 * 60 * 47),
+        featured: Boolean(j.featured),
+        // Jobs from platforms that sync are owned by the sync, so closed ones expire automatically.
+        source: c.syncEnabled && c.sourceType !== "manual" ? "sync" : "manual",
+        lastSeenAt: new Date(),
+      });
+      added++;
+    }
+    console.log(`${added} real jobs added`);
   }
   if (demo) {
     const all = await db.query.companies.findMany();
