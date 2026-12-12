@@ -1,0 +1,21 @@
+# Calls the site's cron endpoints from GitHub Actions.
+# Use this if your Vercel plan only allows daily crons (Hobby).
+# Set repository secrets SITE_URL (e.g. https://expertly.jobs) and CRON_SECRET.
+name: Scheduled jobs
+on:
+  schedule:
+    - cron: "15 * * * *"   # hourly job sync
+    - cron: "0 14 * * 1"   # Monday 14:00 UTC email digest
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_GH_CRON == 'true' }}
+    steps:
+      - name: Sync jobs
+        if: github.event.schedule != '0 14 * * 1'
+        run: curl -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.SITE_URL }}/api/cron/sync"
+      - name: Send weekly digest
+        if: github.event.schedule == '0 14 * * 1'
+        run: curl -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.SITE_URL }}/api/cron/digest"
