@@ -9,6 +9,7 @@ import { db } from "../src/db";
 import { companies, jobs, posts } from "../src/db/schema";
 import { and, eq } from "drizzle-orm";
 import { REAL_JOBS } from "./real-jobs";
+import { MORE_COMPANIES } from "./more-companies";
 import { slugify } from "../src/lib/utils";
 
 const CHECKED = "2026-12-12";
@@ -259,6 +260,24 @@ async function main() {
     if (exists) continue;
     await db.insert(companies).values({ ...(c as typeof companies.$inferInsert), slug, termsCheckedAt: c.referralTermsUrl ? CHECKED : null });
     console.log("company", c.name);
+  }
+  for (const [i, m] of MORE_COMPANIES.entries()) {
+    const slug = slugify(m.name);
+    if (await db.query.companies.findFirst({ where: eq(companies.slug, slug) })) continue;
+    await db.insert(companies).values({
+      slug,
+      name: m.name,
+      website: m.website ?? null,
+      tagline: m.tagline,
+      categories: m.categories,
+      published: m.published,
+      sourceType: m.sourceType ?? "manual",
+      sourceToken: m.sourceToken ?? null,
+      sourceConfig: m.sourceType ? { remoteOnly: "true" } : null,
+      syncEnabled: Boolean(m.sourceType),
+      sortOrder: 200 + i,
+    });
+    console.log("company", m.name, m.published ? "" : "(hidden)");
   }
   for (const g of GUIDES) {
     const slug = slugify(g.title);

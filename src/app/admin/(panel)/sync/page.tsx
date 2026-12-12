@@ -19,7 +19,7 @@ export default async function SyncPage() {
     <>
       <PageHeader
         title="Job sync"
-        subtitle={`${active.length} companies sync automatically every hour. Closed jobs are marked expired when they disappear from the source.`}
+        subtitle={`${active.length} companies sync automatically (daily on Vercel Hobby, or hourly with the GitHub Action). Closed jobs are marked expired when they disappear from the source.`}
         actions={
           <form action={runSync}>
             <button className={buttonClass({ size: "sm" })}>Run all now</button>

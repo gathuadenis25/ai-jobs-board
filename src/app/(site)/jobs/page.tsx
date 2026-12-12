@@ -1,3 +1,4 @@
+import { countryAlternates } from "@/lib/seo";
 import type { Metadata } from "next";
 import { JobCard } from "@/components/job-card";
 import { JobFilters } from "@/components/job-filters";
@@ -17,7 +18,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   return {
     title,
     description: "Browse open, paid AI training and data annotation jobs from top platforms. Filter by field, pay and country.",
-    alternates: { canonical: "/jobs" },
+    alternates: { canonical: "/jobs", languages: countryAlternates("", "/jobs") },
     robots: filtered ? { index: false, follow: true } : undefined,
   };
 }
@@ -44,7 +45,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SP }) {
           </h1>
           <p className="mt-2 text-slate-600">
             {result.total.toLocaleString()} open {result.total === 1 ? "role" : "roles"}
-            {sp.q ? ` matching “${sp.q}”` : ""}. Updated hourly.
+            {sp.q ? ` matching “${sp.q}”` : ""}. Updated daily.
           </p>
         </Container>
       </section>

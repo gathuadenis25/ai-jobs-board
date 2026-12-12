@@ -16,6 +16,9 @@ export type JobFilters = {
   perPage?: number;
 };
 
+/** Best hourly-equivalent pay, so per-task and yearly listings sort fairly. */
+const hourlyPay = sql`(CASE WHEN ${jobs.payUnit} = 'hour' THEN COALESCE(${jobs.payMax}, ${jobs.payMin}) WHEN ${jobs.payUnit} = 'year' THEN COALESCE(${jobs.payMax}, ${jobs.payMin}) / 2000 WHEN ${jobs.payUnit} = 'month' THEN COALESCE(${jobs.payMax}, ${jobs.payMin}) / 160 ELSE NULL END)`;
+
 function filterWhere(f: JobFilters): SQL[] {
   const w: SQL[] = [eq(jobs.status, "active"), eq(companies.published, true)];
   if (f.q) {
@@ -28,7 +31,7 @@ function filterWhere(f: JobFilters): SQL[] {
     w.push(sql`(cardinality(${jobs.countries}) = 0 OR ${f.country.toUpperCase()} = ANY(${jobs.countries}))`);
   if (f.minPay)
     w.push(
-      sql`(CASE WHEN ${jobs.payUnit} = 'hour' THEN COALESCE(${jobs.payMax}, ${jobs.payMin}) WHEN ${jobs.payUnit} = 'year' THEN COALESCE(${jobs.payMax}, ${jobs.payMin}) / 2000 WHEN ${jobs.payUnit} = 'month' THEN COALESCE(${jobs.payMax}, ${jobs.payMin}) / 160 ELSE NULL END) >= ${f.minPay}`,
+      sql`${hourlyPay} >= ${f.minPay}`,
     );
   if (f.remote) w.push(eq(jobs.remote, true));
   return w;
@@ -40,7 +43,7 @@ export async function searchJobs(f: JobFilters) {
   const where = and(...filterWhere(f));
   const order =
     f.sort === "pay"
-      ? [sql`COALESCE(${jobs.payMax}, ${jobs.payMin}) DESC NULLS LAST`, desc(jobs.postedAt)]
+      ? [sql`${hourlyPay} DESC NULLS LAST`, desc(jobs.postedAt)]
       : [desc(jobs.featured), desc(jobs.postedAt)];
   const [rows, [{ count }]] = await Promise.all([
     db

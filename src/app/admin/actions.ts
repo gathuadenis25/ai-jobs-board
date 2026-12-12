@@ -288,3 +288,13 @@ export async function updateSettings(form: FormData) {
   revalidatePath("/admin/settings");
   redirect("/admin/settings?saved=1");
 }
+
+export async function toggleCompanyPublished(form: FormData) {
+  await requireAdmin();
+  const id = Number(form.get("id"));
+  const c = await db.query.companies.findFirst({ where: eq(companies.id, id) });
+  if (!c) return;
+  await db.update(companies).set({ published: !c.published, updatedAt: new Date() }).where(eq(companies.id, id));
+  expireTags("companies", "jobs");
+  revalidatePath("/admin/companies");
+}

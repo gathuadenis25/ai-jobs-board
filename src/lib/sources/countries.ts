@@ -7,6 +7,8 @@ const NAMES: Record<string, string> = {
   ireland: "IE", japan: "JP", "south korea": "KR", korea: "KR", china: "CN", singapore: "SG",
   argentina: "AR", colombia: "CO", chile: "CL", peru: "PE", turkey: "TR", "saudi arabia": "SA", uae: "AE",
   "united arab emirates": "AE", israel: "IL", sweden: "SE", norway: "NO", denmark: "DK", finland: "FI",
+  uganda: "UG", tanzania: "TZ", rwanda: "RW", ethiopia: "ET", morocco: "MA", malaysia: "MY",
+  scotland: "GB", wales: "GB", london: "GB", "new york": "US", "san francisco": "US", toronto: "CA",
 };
 
 /** Turns a location string like "Remote - US or Canada" into ["US","CA"]. Empty = worldwide / unknown. */

@@ -151,7 +151,7 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow="Fresh this week"
             title="Latest AI training roles"
-            subtitle="Checked against each platform every hour. Closed roles are removed automatically."
+            subtitle="Checked against each platform every day. Closed roles are removed automatically."
             action={
               <ButtonLink href="/jobs" variant="outline">
                 Browse all {stats.open.toLocaleString()} jobs <ArrowRight className="size-4" />

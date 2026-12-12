@@ -1,3 +1,4 @@
+import { countryAlternates } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JobCard } from "@/components/job-card";
@@ -31,8 +32,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!c) return {};
   return {
     title: `${c.name} AI Training Jobs (Remote, Paid)`,
-    description: `${INTROS[slug]?.slice(0, 120) ?? ""} Browse open ${c.name.toLowerCase()} roles, updated hourly.`,
-    alternates: { canonical: `/categories/${slug}` },
+    description: `${INTROS[slug]?.slice(0, 120) ?? ""} Browse open ${c.name.toLowerCase()} roles, updated daily.`,
+    alternates: { canonical: `/categories/${slug}`, languages: countryAlternates(`/${slug}`, `/categories/${slug}`) },
   };
 }
 

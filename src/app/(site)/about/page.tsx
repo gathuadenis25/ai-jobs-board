@@ -13,7 +13,7 @@ export default function AboutPage() {
       </p>
       <h2>What we do</h2>
       <ul>
-        <li>Check each platform for open roles every hour and remove roles that close.</li>
+        <li>Check each platform for open roles every day and remove roles that close.</li>
         <li>Review platforms on pay, screening and payouts, including the downsides.</li>
         <li>Help you prepare with guides and an AI assistant that gives honest, practical advice.</li>
       </ul>

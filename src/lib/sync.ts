@@ -4,6 +4,7 @@ import { and, eq, lt, notInArray, sql, isNotNull } from "drizzle-orm";
 import { fetchSource } from "./sources";
 import type { RawJob } from "./sources/types";
 import { guessCategory } from "./site";
+import { isRemote } from "./sources/countries";
 import { slugify } from "./utils";
 
 const INCLUDE_DEFAULT =
@@ -11,6 +12,8 @@ const INCLUDE_DEFAULT =
 
 function wanted(company: Company, j: RawJob) {
   const cfg = company.sourceConfig ?? {};
+  // Big employers list office jobs too; keep only remote roles when asked.
+  if (cfg.remoteOnly === "true" && !isRemote(j.location, j.remote)) return false;
   if (cfg.include) return new RegExp(cfg.include, "i").test(j.title);
   if (cfg.exclude && new RegExp(cfg.exclude, "i").test(j.title)) return false;
   // When a company also lists in-house roles (sales, HR...), only keep AI-training style roles.
@@ -108,10 +111,20 @@ export async function expireStale() {
   return a.length + b.length;
 }
 
-export async function syncAll() {
-  const list = await db.query.companies.findMany({ where: and(eq(companies.syncEnabled, true), sql`${companies.sourceType} <> 'manual'`) });
+/**
+ * Syncs every company with a feed, least recently synced first. Stops starting new
+ * companies after `budgetMs` so a serverless cron (max 300s) never times out; the
+ * rest are picked up first on the next run.
+ */
+export async function syncAll({ budgetMs = 240_000 } = {}) {
+  const started = Date.now();
+  const list = await db.query.companies.findMany({
+    where: and(eq(companies.syncEnabled, true), sql`${companies.sourceType} <> 'manual'`),
+    orderBy: sql`${companies.lastSyncAt} ASC NULLS FIRST`,
+  });
   const results = [];
   for (const c of list) {
+    if (Date.now() - started > budgetMs) break;
     results.push(await syncCompany(c));
     await new Promise((r) => setTimeout(r, 1500)); // be polite between sources
   }

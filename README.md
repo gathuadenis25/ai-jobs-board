@@ -48,6 +48,7 @@ Open http://localhost:3000, and http://localhost:3000/admin with the `ADMIN_PASS
 | `RESEND_API_KEY`, `EMAIL_FROM` | for alerts | Without them, sign-ups are saved and confirmed automatically but no emails are sent |
 | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | no | Extra product analytics. The built-in admin analytics work without it |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | no | `ca-pub-…` when you start running ads |
+| `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | no | Verification codes from Google Search Console and Bing Webmaster Tools (the HTML-tag method) |
 
 ## Deploy (Vercel + Neon)
 
@@ -85,6 +86,10 @@ Changes apply immediately to every job from that platform.
 - Anything else → HTML, with the careers page URL. It reads JobPosting structured data, or CSS selectors you enter. It respects robots.txt.
 
 Then tick "Sync enabled" and press "Sync now" to test. Platforms that only list roles inside their own app (for example Outlier or DataAnnotation) can stay manual. Add their roles by hand in Admin → Jobs, or link visitors to the general referral link.
+
+**Publishing companies (Admin → Companies).** Click the green "Published" / amber "Hidden" badge to switch a company on or off. Hidden companies and their jobs disappear from the site, sitemap and search. Companies from your hiring list whose website we couldn't confirm, and big employers (Anthropic, OpenAI, Stripe, GitLab…), start hidden. The employers sync their remote roles only, so you can review them in Admin → Jobs before publishing.
+
+**Country pages.** `/remote-ai-jobs/<country>` (43 countries) and `/remote-ai-jobs/<country>/<field>` list roles open to that country, best-paying first, with hreflang tags so Google shows the right page in each country. Add countries in `src/lib/site.ts`.
 
 **Earnings (Admin → Earnings).** Log bonuses as they're paid. The dashboard then shows earnings per click for each platform, so you can see which programs to promote.
 

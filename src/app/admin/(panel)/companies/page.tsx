@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/admin/ui";
 import { CompanyLogo } from "@/components/company-logo";
 import { buttonClass } from "@/components/ui";
 import { timeAgo } from "@/lib/utils";
+import { toggleCompanyPublished } from "@/app/admin/actions";
 
 export default async function AdminCompanies() {
   const list = await getCompanies({ publishedOnly: false });
@@ -58,7 +59,17 @@ export default async function AdminCompanies() {
                     "—"
                   )}
                 </td>
-                <td className="px-4 py-3">{c.published ? "Published" : <span className="text-amber-700">Hidden</span>}</td>
+                <td className="px-4 py-3">
+                  <form action={toggleCompanyPublished}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <button
+                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${c.published ? "bg-mint-50 text-mint-700 hover:bg-mint-100" : "bg-amber-50 text-amber-700 hover:bg-amber-100"}`}
+                      title={c.published ? "Click to hide from the site" : "Click to publish on the site"}
+                    >
+                      {c.published ? "Published" : "Hidden"}
+                    </button>
+                  </form>
+                </td>
               </tr>
             ))}
           </tbody>

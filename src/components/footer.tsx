@@ -26,7 +26,7 @@ export function Footer({ settings, companies }: { settings: SiteSettings; compan
             </div>
           </div>
           <FooterCol title="Job categories" links={CATEGORIES.slice(0, 8).map((c) => ({ href: `/categories/${c.slug}`, label: c.name }))} />
-          <FooterCol title="Jobs by country" links={COUNTRIES.slice(0, 8).map((c) => ({ href: `/remote-ai-jobs/${c.slug}`, label: c.name.replace(/^the /, "") }))} />
+          <FooterCol title="Jobs by country" links={COUNTRIES.filter((c) => ["US", "GB", "KE", "NG", "IN", "PH", "CA", "AU", "ZA", "DE"].includes(c.code)).map((c) => ({ href: `/remote-ai-jobs/${c.slug}`, label: c.name.replace(/^the /, "") }))} />
           <FooterCol title="Platforms" links={companies.slice(0, 8).map((c) => ({ href: `/companies/${c.slug}`, label: c.name }))} />
           <FooterCol
             title="Resources"

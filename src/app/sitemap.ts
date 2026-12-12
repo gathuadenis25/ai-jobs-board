@@ -31,7 +31,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: u("/assistant"), changeFrequency: "monthly", priority: 0.6 },
     { url: u("/alerts"), changeFrequency: "monthly", priority: 0.5 },
     ...CATEGORIES.map((c) => ({ url: u(`/categories/${c.slug}`), lastModified: now, changeFrequency: "daily" as const, priority: 0.8 })),
-    ...COUNTRIES.map((c) => ({ url: u(`/remote-ai-jobs/${c.slug}`), lastModified: now, changeFrequency: "daily" as const, priority: 0.7 })),
+    ...COUNTRIES.map((c) => ({ url: u(`/remote-ai-jobs/${c.slug}`), lastModified: now, changeFrequency: "daily" as const, priority: 0.8 })),
+    ...COUNTRIES.flatMap((c) =>
+      CATEGORIES.map((cat) => ({ url: u(`/remote-ai-jobs/${c.slug}/${cat.slug}`), lastModified: now, changeFrequency: "daily" as const, priority: 0.6 })),
+    ),
     ...companyRows.map((c) => ({ url: u(`/companies/${c.slug}`), lastModified: c.updatedAt, changeFrequency: "daily" as const, priority: 0.8 })),
     ...postRows.map((p) => ({ url: u(`/guides/${p.slug}`), lastModified: p.updatedAt, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...jobRows.map((j) => ({ url: u(`/jobs/${j.slug}`), lastModified: j.updatedAt, changeFrequency: "daily" as const, priority: 0.6 })),

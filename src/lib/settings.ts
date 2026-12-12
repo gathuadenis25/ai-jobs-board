@@ -18,7 +18,7 @@ export type SiteSettings = {
 export const DEFAULT_SETTINGS: SiteSettings = {
   heroTitle: "Get paid to train the world's best AI",
   heroSubtitle:
-    "Open, remote AI training roles for coders, writers, scientists, doctors, lawyers and language experts. Checked every hour, from the platforms that actually pay.",
+    "Open, remote AI training roles for coders, writers, scientists, doctors, lawyers and language experts. Checked every day, from the platforms that actually pay.",
   announcement: "",
   announcementUrl: "",
   disclosureShort:
